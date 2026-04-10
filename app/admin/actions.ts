@@ -7,7 +7,7 @@ import path from "node:path";
 import { revalidatePath } from "next/cache";
 import type { PoolClient } from "pg";
 
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 export type ProductFormState = {
@@ -324,7 +324,7 @@ function mapUniqueConstraintError(error: unknown): ProductFormState {
 }
 
 export async function createProductAction(_: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  await requireRole("admin");
+  await requireAdmin();
 
   const data = parseProductForm(formData);
   const validationError = validateParsedProduct(data);
@@ -461,7 +461,7 @@ export async function createProductAction(_: ProductFormState, formData: FormDat
 }
 
 export async function updateProductAction(_: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  await requireRole("admin");
+  await requireAdmin();
 
   const data = parseProductForm(formData);
   const validationError = validateParsedProduct(data);

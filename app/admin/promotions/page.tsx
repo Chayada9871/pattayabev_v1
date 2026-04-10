@@ -8,12 +8,12 @@ import {
 } from "@/components/admin/admin-shell";
 import { PromotionForm } from "@/components/admin/promotion-form";
 import { LogoutButton } from "@/components/auth/logout-button";
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { formatPromotionBenefit, getAdminPromotions } from "@/lib/promotions";
 import { getAdminProducts } from "@/lib/products";
 
 export default async function AdminPromotionsPage() {
-  const session = await requireRole("admin");
+  const session = await requireAdmin();
   const [promotions, products] = await Promise.all([getAdminPromotions(100), getAdminProducts(1000)]);
 
   return (

@@ -9,7 +9,7 @@ import {
 } from "@/components/admin/admin-shell";
 import { ArticleForm } from "@/components/admin/article-form";
 import { LogoutButton } from "@/components/auth/logout-button";
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { getArticleCategories, getArticles } from "@/lib/articles";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminArticlesPage() {
   noStore();
 
-  const session = await requireRole("admin");
+  const session = await requireAdmin();
   const [articles, categories] = await Promise.all([getArticles(), getArticleCategories()]);
 
   return (

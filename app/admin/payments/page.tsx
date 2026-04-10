@@ -7,7 +7,7 @@ import {
   adminSecondaryActionClass
 } from "@/components/admin/admin-shell";
 import { LogoutButton } from "@/components/auth/logout-button";
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import {
   getAdminPayments,
   getAdminPaymentSummary,
@@ -162,7 +162,7 @@ export default async function AdminPaymentsPage({
 }) {
   noStore();
 
-  const session = await requireRole("admin");
+  const session = await requireAdmin();
   const query = getFirstValue(searchParams?.q);
   const paymentStatus = getFirstValue(searchParams?.paymentStatus);
   const paymentMethod = getFirstValue(searchParams?.paymentMethod);

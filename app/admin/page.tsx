@@ -9,7 +9,7 @@ import {
 } from "@/components/admin/admin-shell";
 import { ProductForm } from "@/components/admin/product-form";
 import { LogoutButton } from "@/components/auth/logout-button";
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import {
   getAdminProducts,
   getLatestProducts,
@@ -41,7 +41,7 @@ function formatPrice(price: number, currency: string) {
 export default async function AdminPage() {
   noStore();
 
-  const session = await requireRole("admin");
+  const session = await requireAdmin();
   const [options, adminProducts] = await Promise.all([getProductFormOptions(), getAdminProducts(100)]);
   const products =
     adminProducts.length > 0 ? adminProducts : (await getLatestProducts(100)).map(mapLatestProductToAdminItem);

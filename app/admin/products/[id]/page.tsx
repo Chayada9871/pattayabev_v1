@@ -8,7 +8,7 @@ import {
   adminSecondaryActionClass
 } from "@/components/admin/admin-shell";
 import { ProductForm } from "@/components/admin/product-form";
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { getEditableProductById, getProductFormOptions } from "@/lib/products";
 
 export default async function AdminProductEditPage({
@@ -16,7 +16,7 @@ export default async function AdminProductEditPage({
 }: {
   params: { id: string };
 }) {
-  await requireRole("admin");
+  await requireAdmin();
 
   const [options, product] = await Promise.all([
     getProductFormOptions(),

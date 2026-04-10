@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { revalidatePath } from "next/cache";
 
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 export type PromotionFormState = {
@@ -82,7 +82,7 @@ async function saveUploadedPromotionImage(file: File, slug: string) {
 }
 
 export async function createPromotionAction(_: PromotionFormState, formData: FormData): Promise<PromotionFormState> {
-  await requireRole("admin");
+  await requireAdmin();
 
   const title = getTextValue(formData, "title");
   const promotionType = "DISCOUNT";

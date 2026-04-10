@@ -9,7 +9,7 @@ import {
 } from "@/components/admin/admin-shell";
 import { PaymentManagementForm } from "@/components/admin/payment-management-form";
 import { LogoutButton } from "@/components/auth/logout-button";
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { getAdminPaymentDetail } from "@/lib/admin-payments";
 import { formatPrice } from "@/lib/currency";
 
@@ -67,7 +67,7 @@ export default async function AdminPaymentDetailPage({
 }) {
   noStore();
 
-  await requireRole("admin");
+  await requireAdmin();
 
   const detail = await getAdminPaymentDetail(params.orderNumber);
 

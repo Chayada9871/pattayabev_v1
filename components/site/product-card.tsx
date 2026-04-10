@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ProductCardCartControl } from "@/components/cart/product-card-cart-control";
+import { getServerSession } from "@/lib/auth";
 import { estimateProductWeightKg } from "@/lib/checkout-config";
 import { formatPrice } from "@/lib/currency";
 import type { ProductCard as ProductCardData } from "@/lib/products";
@@ -11,7 +12,11 @@ type ProductCardProps = {
   fallbackLabel?: string;
 };
 
-export function ProductCard({ product, fallbackLabel = "สินค้า" }: ProductCardProps) {
+const loginToViewImageLabel = "เข้าสู่ระบบเพื่อดูรูปสินค้า";
+
+export async function ProductCard({ product, fallbackLabel = "สินค้า" }: ProductCardProps) {
+  const session = await getServerSession();
+  const canViewProductImage = Boolean(session?.user);
   const sellingPrice = product.discountedPrice ?? product.price;
   const metaText =
     [product.bottleSizeMl ? `${product.bottleSizeMl} ml` : null, product.alcoholPercent ? `${product.alcoholPercent}%` : null]
@@ -22,11 +27,11 @@ export function ProductCard({ product, fallbackLabel = "สินค้า" }: P
     <article className="flex h-full flex-col overflow-hidden rounded-[24px] border border-[#ece4d6] bg-white shadow-[0_10px_24px_rgba(0,0,0,0.04)] transition hover:-translate-y-1 hover:shadow-[0_16px_30px_rgba(0,0,0,0.06)]">
       <Link href={`/products/${product.slug}`} className="group block flex-1">
         <div className="relative grid h-[240px] place-items-center bg-white">
-          {product.imageUrl ? (
+          {canViewProductImage && product.imageUrl ? (
             <Image src={product.imageUrl} alt={product.name} fill className="object-contain p-5" sizes="(max-width: 1280px) 50vw, 25vw" />
           ) : (
-            <div className="grid h-[150px] w-[130px] place-items-center rounded-[28px] border-2 border-dashed border-[#d8cec0] bg-white px-4 text-center text-xs font-semibold uppercase tracking-[0.14em] text-[#9a9187]">
-              เพิ่มรูปสินค้า
+            <div className="grid h-[150px] w-[130px] place-items-center rounded-[28px] border-2 border-dashed border-[#d8cec0] bg-[#fbf8f2] px-4 text-center text-xs font-semibold leading-5 text-[#8f867b]">
+              {loginToViewImageLabel}
             </div>
           )}
         </div>
@@ -76,7 +81,7 @@ export function ProductCard({ product, fallbackLabel = "สินค้า" }: P
               id: product.id,
               slug: product.slug,
               name: product.name,
-              imageUrl: product.imageUrl,
+              imageUrl: canViewProductImage ? product.imageUrl : null,
               price: sellingPrice,
               currency: product.currency,
               originalPrice: product.discountedPrice != null ? product.price : null,

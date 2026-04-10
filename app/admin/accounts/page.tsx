@@ -13,7 +13,7 @@ import {
   getAdminAccounts,
   type AdminAccountListItem
 } from "@/lib/admin-accounts";
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -122,7 +122,7 @@ export default async function AdminAccountsPage({
 }) {
   noStore();
 
-  const session = await requireRole("admin");
+  const session = await requireAdmin();
   const query = getFirstValue(searchParams?.q);
   const role = getFirstValue(searchParams?.role);
   const [summary, accounts] = await Promise.all([

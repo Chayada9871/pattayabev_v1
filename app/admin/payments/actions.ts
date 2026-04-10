@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { adminUpdatePaymentStatus } from "@/lib/admin-payments";
 
 export type AdminPaymentActionState = {
@@ -22,7 +22,7 @@ export async function updateAdminPaymentAction(
   _: AdminPaymentActionState,
   formData: FormData
 ): Promise<AdminPaymentActionState> {
-  await requireRole("admin");
+  await requireAdmin();
 
   const orderId = getTextValue(formData, "orderId");
   const orderNumber = getTextValue(formData, "orderNumber");

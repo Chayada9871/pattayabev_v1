@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
+import { getServerSession } from "@/lib/auth";
 import { formatPromotionBenefit, getActivePromotions, getDiscountedPrice } from "@/lib/promotions";
 
 function formatPrice(price: number, currency: string) {
@@ -14,7 +15,8 @@ function formatPrice(price: number, currency: string) {
 }
 
 export default async function PromotionsPage() {
-  const promotions = await getActivePromotions();
+  const [promotions, session] = await Promise.all([getActivePromotions(), getServerSession()]);
+  const canViewProductImage = Boolean(session?.user);
   const productPromotions = promotions.filter(
     (promotion) => promotion.linkedProductId && promotion.linkedProductSlug && promotion.linkedProductPrice != null
   );
@@ -79,7 +81,7 @@ export default async function PromotionsPage() {
                     className="overflow-hidden rounded-[24px] border border-[#ece4d6] bg-white p-4 shadow-[0_10px_24px_rgba(0,0,0,0.04)] transition hover:-translate-y-1 hover:shadow-[0_16px_30px_rgba(0,0,0,0.06)]"
                   >
                     <div className="relative grid h-[240px] place-items-center bg-white">
-                      {promotion.imageUrl ? (
+                      {canViewProductImage && promotion.imageUrl ? (
                         <Image
                           src={promotion.imageUrl}
                           alt={promotion.linkedProductName ?? promotion.title}
@@ -88,8 +90,8 @@ export default async function PromotionsPage() {
                           sizes="(max-width: 1280px) 50vw, 25vw"
                         />
                       ) : (
-                        <div className="grid h-[150px] w-[130px] place-items-center rounded-[28px] border-2 border-dashed border-[#d8cec0] px-4 text-center text-xs font-semibold uppercase tracking-[0.14em] text-[#9a9187]">
-                          เพิ่มรูปสินค้า
+                        <div className="grid h-[150px] w-[130px] place-items-center rounded-[28px] border-2 border-dashed border-[#d8cec0] bg-[#fbf8f2] px-4 text-center text-xs font-semibold leading-5 text-[#8f867b]">
+                          เข้าสู่ระบบเพื่อดูรูปสินค้า
                         </div>
                       )}
                     </div>

@@ -6,9 +6,11 @@ import Link from "next/link";
 import { OrderSummaryCard } from "@/components/cart/order-summary-card";
 import { ResponsiblePurchaseBanner } from "@/components/cart/responsible-purchase-banner";
 import { useCart } from "@/components/cart/cart-provider";
+import { authClient } from "@/lib/auth-client";
 import { formatPrice } from "@/lib/currency";
 
 export function CartPageClient() {
+  const { data: session } = authClient.useSession();
   const {
     items,
     itemCount,
@@ -20,6 +22,7 @@ export function CartPageClient() {
     decreaseQuantity,
     removeItem
   } = useCart();
+  const canViewProductImage = Boolean(session?.user);
 
   if (!isReady) {
     return <div className="rounded-[30px] border border-[#ece4d6] bg-white p-8 text-sm text-[#6d655d]">กำลังโหลดตะกร้าสินค้า...</div>;
@@ -69,11 +72,11 @@ export function CartPageClient() {
                   href={`/products/${item.slug}`}
                   className="relative block h-[140px] overflow-hidden rounded-[20px] border border-[#ece4d6] bg-white"
                 >
-                  {item.imageUrl ? (
+                  {canViewProductImage && item.imageUrl ? (
                     <Image src={item.imageUrl} alt={item.name} fill className="object-contain p-4" sizes="140px" />
                   ) : (
-                    <div className="grid h-full place-items-center text-xs font-semibold uppercase tracking-[0.14em] text-[#9a9187]">
-                      No image
+                    <div className="grid h-full place-items-center px-4 text-center text-xs font-semibold leading-5 text-[#8f867b]">
+                      เข้าสู่ระบบเพื่อดูรูปสินค้า
                     </div>
                   )}
                 </Link>

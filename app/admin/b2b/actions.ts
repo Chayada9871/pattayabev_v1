@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { adminUpdateBusinessStatus } from "@/lib/admin-business";
 import type { BusinessStatus } from "@/lib/business";
 
@@ -22,7 +22,7 @@ export async function updateAdminBusinessStatusAction(
   _: AdminBusinessActionState,
   formData: FormData
 ): Promise<AdminBusinessActionState> {
-  await requireRole("admin");
+  await requireAdmin();
 
   const profileId = getTextValue(formData, "profileId");
   const nextStatus = getTextValue(formData, "status") as BusinessStatus;

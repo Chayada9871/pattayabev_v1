@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { requireRole, requireSession } from "@/lib/auth";
+import { requireAdmin, requireSession } from "@/lib/auth";
 import { adminUpdateAccountRole } from "@/lib/admin-accounts";
 import type { AppRole } from "@/lib/auth-utils";
 
@@ -22,7 +22,7 @@ export async function updateAdminAccountRoleAction(
   _: AdminAccountActionState,
   formData: FormData
 ): Promise<AdminAccountActionState> {
-  await requireRole("admin");
+  await requireAdmin();
 
   const session = await requireSession();
   const userId = getTextValue(formData, "userId");

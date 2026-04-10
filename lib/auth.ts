@@ -3,6 +3,7 @@ import { createEmailVerificationToken } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import { db } from "@/lib/db";
 import { getDashboardRoute, type AppRole } from "@/lib/auth-utils";
@@ -94,15 +95,33 @@ export const auth = betterAuth({
 export type AuthSession = typeof auth.$Infer.Session;
 export type AuthUser = AuthSession["user"];
 
-export async function getServerSession() {
+function getRoleFromSession(session: AuthSession | null | undefined): AppRole {
+  return (session?.user.role as AppRole | undefined) ?? "user";
+}
+
+const getCachedServerSession = cache(async () => {
   return auth.api.getSession({
     headers: await headers()
   });
+});
+
+export async function getServerSession() {
+  return getCachedServerSession();
 }
 
 export async function getCurrentUser() {
   const session = await getServerSession();
   return session?.user ?? null;
+}
+
+export async function getRequestSession(request: Request) {
+  return auth.api.getSession({
+    headers: request.headers
+  });
+}
+
+export function isAdminSession(session: AuthSession | null | undefined) {
+  return getRoleFromSession(session) === "admin";
 }
 
 export async function requireSession() {
@@ -115,13 +134,33 @@ export async function requireSession() {
   return session;
 }
 
-export async function requireRole(role?: AppRole) {
+export async function requireRole(role?: AppRole, options?: { onUnauthorized?: "redirect" | "forbidden" }) {
   const session = await requireSession();
-  const currentRole = (session.user.role as AppRole | undefined) ?? "user";
+  const currentRole = getRoleFromSession(session);
 
   if (role && currentRole !== role) {
     redirect(getDashboardRoute(currentRole));
   }
 
   return session;
+}
+
+export async function requireAdmin() {
+  return requireRole("admin", { onUnauthorized: "forbidden" });
+}
+
+export async function requireAdminApi(request: Request) {
+  const session = await getRequestSession(request);
+
+  if (!isAdminSession(session)) {
+    return {
+      ok: false as const,
+      response: Response.json({ error: "Forbidden" }, { status: 403 })
+    };
+  }
+
+  return {
+    ok: true as const,
+    session
+  };
 }

@@ -7,7 +7,7 @@ import {
   adminSecondaryActionClass
 } from "@/components/admin/admin-shell";
 import { LogoutButton } from "@/components/auth/logout-button";
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import {
   getAdminBusinessProfiles,
   getAdminBusinessSummary,
@@ -87,7 +87,7 @@ function BusinessRequestCard({ item }: { item: AdminBusinessListItem }) {
 export default async function AdminBusinessPage() {
   noStore();
 
-  const session = await requireRole("admin");
+  const session = await requireAdmin();
 
   let summary = {
     totalApplications: 0,

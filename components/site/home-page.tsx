@@ -71,10 +71,12 @@ function formatPrice(price: number, currency: string) {
 
 export function HomePage({
   latestProducts = [],
-  latestArticles = []
+  latestArticles = [],
+  showStaffTools = false
 }: {
   latestProducts?: ProductCardData[];
   latestArticles?: ArticleItem[];
+  showStaffTools?: boolean;
 }) {
   return (
     <div className="min-h-screen bg-white text-[#111]">
@@ -83,20 +85,22 @@ export function HomePage({
       <main className="pb-10">
         <section className="px-4 pt-4 sm:pt-6">
           <div className="mx-auto max-w-[1220px]">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-[#e9dfd1] bg-[linear-gradient(135deg,#fbf7f0_0%,#ffffff_60%,#f5f8ff_100%)] px-5 py-4 shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#8b6a2b]">Staff Tools</p>
-                <h2 className="mt-1 text-lg font-extrabold text-[#171212] sm:text-xl">จัดการสินค้าในเว็บไซต์</h2>
-                <p className="mt-1 text-sm leading-6 text-[#5f5852]">สำหรับผู้ดูแลระบบและผู้จัดการ สามารถเพิ่มสินค้าใหม่และอัปเดตข้อมูลได้จากหลังบ้าน</p>
-              </div>
+            {showStaffTools ? (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-[#e9dfd1] bg-[linear-gradient(135deg,#fbf7f0_0%,#ffffff_60%,#f5f8ff_100%)] px-5 py-4 shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#8b6a2b]">Staff Tools</p>
+                  <h2 className="mt-1 text-lg font-extrabold text-[#171212] sm:text-xl">จัดการสินค้าในเว็บไซต์</h2>
+                  <p className="mt-1 text-sm leading-6 text-[#5f5852]">สำหรับผู้ดูแลระบบ สามารถเพิ่มสินค้าใหม่และอัปเดตข้อมูลได้จากหลังบ้าน</p>
+                </div>
 
-              <Link
-                href="/admin"
-                className="inline-flex items-center rounded-full bg-[#171212] px-5 py-3 text-sm font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#2b2424]"
-              >
-                เพิ่มสินค้า
-              </Link>
-            </div>
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center rounded-full bg-[#171212] px-5 py-3 text-sm font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#2b2424]"
+                >
+                  ไปหน้าแอดมิน
+                </Link>
+              </div>
+            ) : null}
 
             <div className="grid gap-[3px] lg:grid-cols-[0.95fr_1.1fr_1fr]">
               <article className="relative min-h-[220px] overflow-hidden bg-[#ececec] sm:min-h-[268px]">

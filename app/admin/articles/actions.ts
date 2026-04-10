@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { revalidatePath } from "next/cache";
 
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { createArticle, type ArticleSection } from "@/lib/articles";
 
 export type ArticleFormState = {
@@ -172,7 +172,7 @@ function validationError(message: string): ArticleFormState {
 }
 
 export async function createArticleAction(_: ArticleFormState, formData: FormData): Promise<ArticleFormState> {
-  await requireRole("admin");
+  await requireAdmin();
 
   const title = getTextValue(formData, "title");
   const category = getTextValue(formData, "category");

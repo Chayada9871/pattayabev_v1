@@ -9,7 +9,7 @@ import {
 } from "@/components/admin/admin-shell";
 import { BusinessStatusForm } from "@/components/admin/business-status-form";
 import { LogoutButton } from "@/components/auth/logout-button";
-import { requireRole } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { getAdminBusinessDetail } from "@/lib/admin-business";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +45,7 @@ export default async function AdminBusinessDetailPage({
 }) {
   noStore();
 
-  await requireRole("admin");
+  await requireAdmin();
 
   const detail = await getAdminBusinessDetail(params.profileId);
 

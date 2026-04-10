@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProductPurchaseControls } from "@/components/cart/product-purchase-controls";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
+import { getServerSession } from "@/lib/auth";
 import { estimateProductWeightKg } from "@/lib/checkout-config";
 import { formatPrice } from "@/lib/currency";
 import { getRequiredProductBySlug } from "@/lib/products";
@@ -38,15 +39,21 @@ function renderMetaValue(value: string | null) {
   return value && value.trim() ? value : "-";
 }
 
+const loginToViewImageTitle = "เข้าสู่ระบบเพื่อดูรูปสินค้า";
+const loginToViewImageDescription = "รูปสินค้าจะแสดงหลังจากเข้าสู่ระบบแล้ว";
+const loginLabel = "เข้าสู่ระบบ";
+
 export default async function ProductDetailPage({
   params
 }: {
   params: { slug: string };
 }) {
-  const product = await getRequiredProductBySlug(params.slug);
+  const [product, session] = await Promise.all([getRequiredProductBySlug(params.slug), getServerSession()]);
+  const canViewProductImage = Boolean(session?.user);
   const mainImage = product.images[0]?.imageUrl ?? "/images/hero/hero-main.jpg";
   const categoryHref = buildCategoryHref(product.categoryName);
   const sellingPrice = product.discountedPrice ?? product.price;
+  const loginHref = `/login?next=${encodeURIComponent(`/products/${product.slug}`)}`;
 
   return (
     <div className="min-h-screen bg-white text-ink">
@@ -67,10 +74,28 @@ export default async function ProductDetailPage({
         <section className="mt-6 grid gap-8 lg:grid-cols-[1fr_0.95fr]">
           <div className="rounded-[30px] border border-[#ece4d6] bg-white p-5 shadow-[0_12px_30px_rgba(0,0,0,0.05)]">
             <div className="relative h-[420px] overflow-hidden rounded-[24px] bg-white sm:h-[540px]">
-              <Image src={mainImage} alt={product.name} fill className="object-contain p-8" sizes="(max-width: 1024px) 100vw, 48vw" />
+              {canViewProductImage ? (
+                <Image src={mainImage} alt={product.name} fill className="object-contain p-8" sizes="(max-width: 1024px) 100vw, 48vw" />
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center gap-4 bg-[#fbf8f2] px-6 text-center">
+                  <div className="grid h-16 w-16 place-items-center rounded-full bg-white text-2xl shadow-[0_10px_24px_rgba(0,0,0,0.08)]">
+                    🔒
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-lg font-bold text-[#171212]">{loginToViewImageTitle}</p>
+                    <p className="text-sm leading-6 text-[#6f675f]">{loginToViewImageDescription}</p>
+                  </div>
+                  <Link
+                    href={loginHref}
+                    className="inline-flex items-center rounded-full bg-[#171212] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#2b2424]"
+                  >
+                    {loginLabel}
+                  </Link>
+                </div>
+              )}
             </div>
 
-            {product.images.length > 1 ? (
+            {canViewProductImage && product.images.length > 1 ? (
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {product.images.slice(0, 4).map((image) => (
                   <div key={image.id} className="relative h-24 overflow-hidden rounded-2xl border border-[#ece4d6] bg-white">
@@ -143,7 +168,7 @@ export default async function ProductDetailPage({
                   id: product.id,
                   slug: product.slug,
                   name: product.name,
-                  imageUrl: mainImage,
+                  imageUrl: canViewProductImage ? mainImage : null,
                   price: sellingPrice,
                   currency: product.currency,
                   originalPrice: product.discountedPrice != null ? product.price : null,
